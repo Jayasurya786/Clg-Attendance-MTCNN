@@ -1,0 +1,12 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+*.pyo
+*.pyd
+*.log
+reports/
+uploads/
+static/uploads/profiles/*
+
+nul

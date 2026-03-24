@@ -1,0 +1,16 @@
+{
+  "timestamp_utc": "2026-03-24T05:21:43Z",
+  "algorithm": "lbph",
+  "accuracy": 0.95,
+  "precision_macro": 0.9545454545454546,
+  "sample_count": 100,
+  "class_count": 2,
+  "classes": [
+    "student_surya",
+    "student_vishal"
+  ],
+  "model_path": "model\\lbph_face_model.yml",
+  "encoder_path": "model\\label_encoder.pkl",
+  "lbph_confidence_max": 75.0,
+  "accepted": true
+}

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+  <title>My Attendance - Smart Attendance</title>
+
+  <!-- Bootstrap -->
+  <link href="{{ url_for('static', filename='vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Icons & Animations -->  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/pro-ui.css', v='20260323') }}">
+</head>
+
+<body>
+
+  <!-- ***** Header ***** -->
+  <header class="header-area header-sticky" role="banner">
+    <div class="container">
+      <div class="row">
+        <div class="col-12">
+          <nav class="main-nav" aria-label="Primary Navigation">
+            <a href="/" style="color:white; font-size: xx-large; font-weight: 700; font-family: 'Broadway', sans-serif;">
+              SMART ATTENDANCE
+            </a>
+            <ul class="nav">
+              <li><a href="{{ nav_user.dashboard_url }}" aria-label="Go to dashboard">Dashboard</a></li>
+              <li>
+                <a href="{{ nav_user.profile_url }}" style="display:flex;align-items:center;gap:8px;" aria-label="Profile details">
+                  <img src="{{ nav_user.profile_image }}" alt="Profile" style="width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,0.85);">
+                  <span>{{ nav_user.username }}</span>
+                </a>
+              </li>
+              <li><a href="/logout" aria-label="Logout">Logout</a></li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ***** Sidebar ***** -->
+  <nav class="sidebar" aria-label="User Sidebar Navigation">
+    <br>
+    <h4>User Panel</h4>
+    <a href="/my_attendance" class="{{ 'active' if active_page == 'my_attendance' else '' }}" aria-current="{{ 'page' if active_page == 'my_attendance' else 'false' }}" aria-label="My attendance page"><i class="fas fa-clipboard-list"></i> My Attendance</a>
+    <a href="/verify_face" class="{{ 'active' if active_page == 'verify_face' else '' }}" aria-current="{{ 'page' if active_page == 'verify_face' else 'false' }}" aria-label="Face verification page"><i class="fas fa-user-check"></i> Face Verification</a>
+    <a href="/profile" class="{{ 'active' if active_page == 'profile' else '' }}"><i class="fas fa-user-circle"></i> Profile</a>
+    <a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </nav>
+
+  <!-- ***** Content ***** -->
+   <br>
+<!-- ***** Content ***** -->
+<div class="content">
+  <div class="card shadow p-4" style="background: linear-gradient(135deg, #893bf6, #d706f3); color: #fff;">
+    <h2 class="mb-4"><i class="fas fa-calendar-alt"></i> My Attendance Records</h2>
+
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover" aria-label="Attendance records table">
+        <thead style="background: linear-gradient(135deg, #d706f3, #893bf6); color: #fff;">
+          <tr>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody style="background: #f8f9fa; color: #000;">
+          {% for record in records %}
+          <tr>
+            <td>{{ record.att_date }}</td>
+            <td>{{ record.att_time }}</td>
+            <td>
+              {% if record.status == 'Present' %}
+              <span class="badge" style="background: linear-gradient(135deg, #28a745, #218838); color: #fff;">{{ record.status }}</span>
+              {% else %}
+              <span class="badge" style="background: linear-gradient(135deg, #dc3545, #a71d2a); color: #fff;">{{ record.status }}</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="3" class="text-center text-muted">No attendance records found.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+  <!-- ***** Footer ***** -->
+  <footer>
+    <p>
+      Copyright © 2025 <a href="#">Zynor</a>. All rights reserved.
+      <br>Design: <a href="#" target="_blank">Viper</a>
+      Distribution: <a href="#">Zynor</a>
+    </p>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="{{ url_for('static', filename='vendor/jquery/jquery.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='vendor/bootstrap/js/bootstrap.min.js') }}"></script>
+  <script src="../static/assets/js/isotope.min.js"></script>
+  <script src="../static/assets/js/owl-carousel.js"></script>
+  <script src="../static/assets/js/tabs.js"></script>
+  <script src="../static/assets/js/popup.js"></script>
+  <script src="../static/assets/js/custom.js"></script>
+
+</body>
+
+</html>

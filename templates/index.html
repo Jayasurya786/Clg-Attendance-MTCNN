@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Smart Face Attendance</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link href="{{ url_for('static', filename='vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/pro-ui.css', v='20260323') }}">
+</head>
+
+<body class="home-page">
+
+<!-- Preloader -->
+<div id="js-preloader" class="js-preloader">
+<div class="preloader-inner">
+<span class="dot"></span>
+<div class="dots">
+<span></span>
+<span></span>
+<span></span>
+</div>
+</div>
+</div>
+<!-- Header -->
+<header class="header-area header-sticky">
+<div class="container">
+<div class="row">
+<div class="col-12">
+
+<nav class="main-nav">
+
+<a href="/" style="color:white;font-size:28px;font-weight:700;">
+SMART ATTENDANCE
+</a>
+
+<ul class="nav">
+<li><a href="/">Home</a></li>
+{% if nav_user.logged_in %}
+<li>
+<a href="{{ nav_user.profile_url }}" style="display:flex;align-items:center;gap:8px;">
+<img src="{{ nav_user.profile_image }}" alt="Profile" style="width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,0.85);">
+<span>{{ nav_user.username }}</span>
+</a>
+</li>
+<li><a href="/logout">Logout</a></li>
+{% else %}
+<li><a href="/admin_login">Admin</a></li>
+<li><a href="/login">Student</a></li>
+<li><a href="/staff_login">Staff</a></li>
+<li><a href="/hod_login">HOD</a></li>
+{% endif %}
+</ul>
+
+</nav>
+
+</div>
+</div>
+</div>
+</header>
+
+<!-- Main Banner -->
+<div class="main-banner" id="top">
+<div class="container">
+<div class="row">
+<div class="col-lg-7">
+
+<div class="caption header-text">
+
+<h6>SMART FACE ATTENDANCE</h6>
+
+<div class="line-dec"></div>
+
+<h4>College <em>Smart Face Attendance</em> using <span>CNN</span></h4>
+
+<p>
+This system uses Face Recognition technology to mark attendance automatically with date and time using machine learning.
+</p>
+
+<div class="main-button">
+{% if nav_user.logged_in %}
+<a href="{{ nav_user.dashboard_url }}">Go to Dashboard</a>
+{% else %}
+<a href="/login">Get Started</a>
+{% endif %}
+</div>
+
+</div>
+
+</div>
+</div>
+</div>
+</div>
+
+<!-- Footer -->
+<footer>
+<div class="container">
+<div class="col-lg-12">
+
+<p>
+Copyright © 2025 Zynor.
+</p>
+
+</div>
+</div>
+</footer>
+
+
+<!-- CHATBOT ICON -->
+<div id="chatbot-icon" onclick="toggleChat()">
+<i class="fa fa-comments"></i>
+</div>
+
+
+<!-- CHATBOT WINDOW -->
+<div id="chatbot-container">
+
+<div id="chat-header">
+🤖 Assistant
+<span id="chat-close" onclick="toggleChat()">✖</span>
+</div>
+
+<div id="chat-body"></div>
+
+<div id="chat-input">
+<input type="text" id="userMessage" placeholder="Ask something...">
+<button onclick="sendMessage()">Send</button>
+</div>
+
+</div>
+
+
+<!-- Scripts -->
+<script src="{{ url_for('static', filename='vendor/jquery/jquery.min.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/bootstrap/js/bootstrap.min.js') }}"></script>
+<script src="../static/assets/js/custom.js"></script>
+
+
+<script>
+
+/* Toggle Chat Window */
+
+function toggleChat(){
+
+let chat=document.getElementById("chatbot-container")
+
+if(chat.style.display==="flex")
+{
+chat.style.display="none"
+}
+else
+{
+chat.style.display="flex"
+}
+
+}
+
+
+/* Send Message */
+
+function sendMessage(){
+
+const csrfToken = "{{ csrf_token() }}"
+
+let input=document.getElementById("userMessage")
+let message=input.value.trim()
+
+if(message==="") return
+
+let chatBody=document.getElementById("chat-body")
+
+chatBody.innerHTML+=`<div class="message user-msg">${message}</div>`
+
+fetch("/chatbot",{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+"X-CSRFToken": csrfToken
+},
+body:JSON.stringify({message:message})
+})
+.then(res=>res.json())
+.then(data=>{
+
+chatBody.innerHTML+=`<div class="message bot-msg">${data.response}</div>`
+
+chatBody.scrollTop=chatBody.scrollHeight
+
+})
+
+input.value=""
+
+}
+
+
+/* Enter key send */
+
+document.getElementById("userMessage").addEventListener("keypress",function(e){
+
+if(e.key==="Enter"){
+sendMessage()
+}
+
+})
+
+</script>
+
+</body>
+</html>

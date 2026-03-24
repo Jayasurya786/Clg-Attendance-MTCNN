@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+  <title>Attendance Management - Smart Attendance</title>
+
+  <!-- Bootstrap -->
+  <link href="{{ url_for('static', filename='vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Icons -->  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/pro-ui.css', v='20260323') }}">
+</head>
+
+<body>
+
+  <!-- ***** Header ***** -->
+  <header class="header-area">
+    <nav class="main-nav container-fluid">
+      <a href="/" style="color:white; font-size: xx-large; font-weight: 700; font-family: 'Broadway', sans-serif;">
+        SMART ATTENDANCE
+      </a>
+      <ul class="nav">
+        <li><a href="{{ nav_user.dashboard_url }}">Dashboard</a></li>
+        <li>
+          <a href="{{ nav_user.profile_url }}" style="display:flex;align-items:center;gap:8px;">
+            <img src="{{ nav_user.profile_image }}" alt="Profile" style="width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,0.85);">
+            <span>{{ nav_user.username }}</span>
+          </a>
+        </li>
+        <li><a href="/logout">Logout</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- ***** Sidebar ***** -->
+  <div class="sidebar">
+    <h4>Admin Panel</h4>
+    <a href="/admin_dashboard"><i class="fas fa-home"></i> Dashboard</a>
+    <a href="/admin_add_user"><i class="fas fa-user-plus"></i> Add Student</a>
+    <a href="/admin_add_staff"><i class="fas fa-users"></i> Add Staff</a>
+    <a href="/admin_add_hod"><i class="fas fa-user-tie"></i> Add HOD</a>
+    <a href="/attendance_admin"><i class="fas fa-clipboard-list"></i> View Attendance</a>
+    <a href="#"><i class="fas fa-cogs"></i> Settings</a>
+    <a href="/profile"><i class="fas fa-user-circle"></i> Profile</a>
+    <a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </div>
+
+  <!-- ***** Content ***** -->
+  <div class="content container-fluid">
+    <h2 class="mb-4">Attendance Management</h2>
+
+    <!-- Filter Form -->
+    <div class="card mb-4 shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">Filter Attendance</h5>
+        <form method="POST" action="{{ url_for('web.attendance_admin') }}" class="row g-3">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="col-md-5">
+            <label class="form-label">Username</label>
+            <input type="text" name="username" class="form-control" placeholder="Enter username" value="{{ filter_username }}">
+          </div>
+          <div class="col-md-5">
+            <label class="form-label">Date</label>
+            <input type="date" name="att_date" class="form-control" value="{{ filter_date }}">
+          </div>
+          <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-purple w-100">Filter</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+<!-- Records Table -->
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <h5 class="card-title text-primary">📚 Student Attendance</h5>
+    <div class="table-responsive">
+      <table class="table table-bordered table-striped">
+        <thead class="table-light">
+          <tr>
+            <th>Username</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for record in student_records %}
+          <tr>
+            <td>{{ record.username }}</td>
+            <td>{{ record.att_date }}</td>
+            <td>{{ record.att_time }}</td>
+            <td>{{ record.status }}</td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="4" class="text-center text-muted">No student records found.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <h5 class="card-title text-success">👨‍🏫 Staff Attendance</h5>
+    <div class="table-responsive">
+      <table class="table table-bordered table-striped">
+        <thead class="table-light">
+          <tr>
+            <th>Username</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for record in staff_records %}
+          <tr>
+            <td>{{ record.username }}</td>
+            <td>{{ record.att_date }}</td>
+            <td>{{ record.att_time }}</td>
+            <td>{{ record.status }}</td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="4" class="text-center text-muted">No staff records found.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h5 class="card-title text-warning">🎓 HOD Attendance</h5>
+    <div class="table-responsive">
+      <table class="table table-bordered table-striped">
+        <thead class="table-light">
+          <tr>
+            <th>Username</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for record in hod_records %}
+          <tr>
+            <td>{{ record.username }}</td>
+            <td>{{ record.att_date }}</td>
+            <td>{{ record.att_time }}</td>
+            <td>{{ record.status }}</td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="4" class="text-center text-muted">No HOD records found.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+  <!-- ***** Footer ***** -->
+  <footer>
+    <p>
+      Copyright © 2025 <a href="#">Zynor</a>. All rights reserved.
+      <br>Design: <a href="#" target="_blank">Viper</a>
+      Distribution: <a href="#">Zynor</a>
+    </p>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="{{ url_for('static', filename='vendor/jquery/jquery.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='vendor/bootstrap/js/bootstrap.min.js') }}"></script>
+
+</body>
+
+</html>

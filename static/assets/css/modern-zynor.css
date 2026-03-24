@@ -1,0 +1,199 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --surface: #ffffff;
+  --surface-soft: #f7fbff;
+  --text: #13263d;
+  --muted: #5f6f86;
+  --primary: #135f95;
+  --primary-strong: #0f4b76;
+  --accent: #f26e46;
+  --line: #d9e5f2;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow-soft: 0 8px 24px rgba(16, 45, 84, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: 'Manrope', 'Poppins', 'Open Sans', sans-serif !important;
+  color: var(--text);
+  background: #f4f8fc;
+  line-height: 1.6;
+}
+
+a {
+  color: var(--primary);
+  transition: color 0.2s ease;
+}
+
+a:hover {
+  color: var(--accent);
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Keep existing layout logic, only polish navbar visuals */
+.header-area,
+.background-header {
+  background: linear-gradient(90deg, rgba(12, 45, 74, 0.95), rgba(21, 58, 92, 0.95)) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: var(--shadow-soft);
+}
+
+.header-area .main-nav > a {
+  white-space: nowrap;
+  display: inline-block;
+  flex-shrink: 0;
+  letter-spacing: 0.4px;
+}
+
+.header-area .main-nav .nav li a {
+  border-radius: 999px;
+  padding: 8px 14px !important;
+  font-weight: 700 !important;
+}
+
+.header-area .main-nav .nav li a.active,
+.header-area .main-nav .nav li a:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* Form and card styling */
+form,
+.form-box,
+.auth-box,
+.login-form,
+.register-form,
+.profile-card,
+.report-card,
+.card,
+.service-item,
+.item {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-soft);
+}
+
+input,
+select,
+textarea,
+.form-control,
+.form-select {
+  border: 1px solid #c7d5e6 !important;
+  border-radius: var(--radius-sm) !important;
+  min-height: 42px;
+  color: #17314d !important;
+  background: #fbfdff !important;
+}
+
+input:focus,
+select:focus,
+textarea:focus,
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 0.18rem rgba(19, 95, 149, 0.16) !important;
+}
+
+button,
+.btn,
+.main-button,
+.main-blue-button a,
+.main-red-button a,
+a.main-button {
+  border: 0;
+  border-radius: 999px !important;
+  padding: 10px 18px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.2px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-strong)) !important;
+  color: #fff !important;
+  box-shadow: 0 10px 18px rgba(15, 75, 118, 0.22);
+}
+
+button:hover,
+.btn:hover,
+.main-button:hover,
+a.main-button:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.03);
+}
+
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+th,
+td {
+  border-bottom: 1px solid #e4ecf4;
+  padding: 11px 13px;
+  text-align: left;
+}
+
+th {
+  background: #edf4fb;
+  color: #20344d;
+  font-weight: 800;
+}
+
+tr:hover td {
+  background: #f8fbff;
+}
+
+footer {
+  color: #4d627b;
+}
+
+#chatbot-icon {
+  box-shadow: 0 12px 24px rgba(15, 95, 149, 0.3) !important;
+}
+
+#chatbot-container {
+  border: 1px solid #d5e4f4;
+  box-shadow: var(--shadow-soft);
+}
+
+@media (max-width: 992px) {
+  .header-area .main-nav > a {
+    font-size: 1.2rem !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .header-area .main-nav .nav li a {
+    padding: 7px 10px !important;
+    font-size: 0.88rem;
+  }
+
+  #chatbot-container {
+    width: min(92vw, 380px) !important;
+    right: 4vw !important;
+  }
+
+  table,
+  .table,
+  .table-responsive {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+}

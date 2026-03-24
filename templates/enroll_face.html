@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+  <title>Enroll Face - Smart Attendance</title>
+
+  <!-- Bootstrap -->
+  <link href="{{ url_for('static', filename='vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Icons --><script>
+    const enrollToken = "{{ enroll_token }}";
+    const cameraDiagUrl = "{{ url_for('web.camera_diagnostics') }}?token=" + encodeURIComponent(enrollToken);
+
+    function updateDiagText(text) {
+      const node = document.getElementById('cameraDiagLog');
+      if (node) {
+        node.textContent = text;
+      }
+    }
+
+    setInterval(async () => {
+      try {
+        const response = await fetch(cameraDiagUrl, { cache: 'no-store' });
+        if (!response.ok) {
+          return;
+        }
+        const payload = await response.json();
+        if (!payload || !payload.found) {
+          updateDiagText('Waiting for camera diagnostics...');
+          return;
+        }
+
+        const lines = [];
+        lines.push(`status: ${payload.opened ? 'opened' : 'not-opened'} (${payload.reason || 'n/a'})`);
+        if (payload.opened) {
+          lines.push(`selected: index=${payload.selected_index}, backend=${payload.selected_backend}, attempt=${payload.selected_attempt}`);
+        }
+        const attempts = Array.isArray(payload.attempts) ? payload.attempts : [];
+        attempts.slice(-8).forEach((entry) => {
+          lines.push(
+            `[i=${entry.index} b=${entry.backend} a=${entry.attempt}] opened=${entry.opened} valid_frame=${entry.valid_frame}` +
+            (entry.error ? ` error=${entry.error}` : '')
+          );
+        });
+        updateDiagText(lines.join('\n'));
+      } catch (err) {
+        updateDiagText('Camera diagnostics unavailable.');
+      }
+    }, 1000);
+
+    // Redirect after 20 seconds
+    setTimeout(() => {
+      window.location.href = "/enroll_complete";
+    }, 20000);
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/pro-ui.css', v='20260323') }}">
+</head>
+
+<body>
+  <!-- Header -->
+  <header class="header-area header-sticky">
+    <nav class="main-nav container-fluid">
+      <a href="/" style="color:white; font-size: xx-large; font-weight: 700; font-family: 'Broadway', sans-serif;">
+        SMART ATTENDANCE
+      </a>
+      <ul class="nav">
+        <li><a href="/">Home</a></li>
+        <li><a href="/admin_login" class="active">Admin</a></li>
+        <li><a href="/login">Student</a></li>
+        <li><a href="/staff_login">Staff</a></li>
+        <li><a href="/hod_login">HOD</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h4>Admin Panel</h4>
+    <a href="/admin_dashboard"><i class="fas fa-home"></i> Dashboard</a>
+    <a href="/admin_add_user"><i class="fas fa-user-plus"></i> Add Student</a>
+    <a href="/admin_add_staff"><i class="fas fa-users"></i> Add Staff</a>
+    <a href="/admin_add_hod"><i class="fas fa-user-tie"></i> Add HOD</a>
+    <a href="/attendance_admin"><i class="fas fa-clipboard-list"></i> View Attendance</a>
+    <a href="#"><i class="fas fa-cogs"></i> Settings</a>
+    <a href="#"><i class="fas fa-user-circle"></i> Profile</a>
+    <a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+    <h2>Face Enrollment</h2>
+    <div class="info">Please center your face in the box. Capturing will begin automatically.</div>
+    <div class="camera-container">
+      <img src="{{ url_for('web.video_feed_enroll', token=enroll_token) }}" class="camera-frame">
+      <div class="face-box"></div>
+    </div>
+
+    <div class="diag-panel" aria-live="polite">
+      <div class="diag-title">Camera Diagnostics</div>
+      <pre id="cameraDiagLog" class="diag-log">Waiting for camera diagnostics...</pre>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>
+      Copyright © 2025 <a href="#">Zynor</a>. All rights reserved.
+      <br>Design: <a href="#" target="_blank">Viper</a>
+      Distribution: <a href="#">Zynor</a>
+    </p>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="{{ url_for('static', filename='vendor/jquery/jquery.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='vendor/bootstrap/js/bootstrap.min.js') }}"></script>
+</body>
+
+</html>

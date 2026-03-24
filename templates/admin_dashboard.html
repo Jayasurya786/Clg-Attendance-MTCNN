@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+  <title>Admin Dashboard - Smart Attendance</title>
+
+  <!-- Bootstrap -->
+  <link href="{{ url_for('static', filename='vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Icons & Animations -->
+
+  <!-- Extra CSS -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/pro-ui.css', v='20260323') }}">
+</head>
+
+<body>
+  <!-- ***** Header ***** -->
+  <header class="header-area header-sticky" role="banner">
+    <div class="container">
+      <div class="row">
+        <div class="col-12">
+          <nav class="main-nav" aria-label="Primary Navigation">
+            <a href="/" style="color:white; font-size: xx-large; font-weight: 700; font-family: 'Broadway', sans-serif;">
+              SMART ATTENDANCE
+            </a>
+            <ul class="nav">
+              <li><a href="{{ nav_user.dashboard_url }}" class="{{ 'active' if active_page == 'admin_dashboard' else '' }}" aria-current="{{ 'page' if active_page == 'admin_dashboard' else 'false' }}">Dashboard</a></li>
+              <li>
+                <a href="{{ nav_user.profile_url }}" style="display:flex;align-items:center;gap:8px;" aria-label="Admin profile">
+                  <img src="{{ nav_user.profile_image }}" alt="Profile" style="width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,0.85);">
+                  <span>{{ nav_user.username }}</span>
+                </a>
+              </li>
+              <li><a href="/logout" aria-label="Logout">Logout</a></li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ***** Sidebar ***** -->
+  <nav class="sidebar" aria-label="Admin Sidebar Navigation">
+    <br>
+    <h4>Admin Panel</h4>
+    <a href="/admin_dashboard" class="{{ 'active' if active_page == 'admin_dashboard' else '' }}" aria-current="{{ 'page' if active_page == 'admin_dashboard' else 'false' }}" aria-label="Admin dashboard"><i class="fas fa-home"></i> Dashboard</a>
+    <a href="/admin_add_user"><i class="fas fa-user-plus"></i> Add Student</a>
+    <a href="/admin_add_staff"><i class="fas fa-users"></i> Add Staff</a>
+    <a href="/admin_add_hod"><i class="fas fa-user-tie"></i> Add HOD</a>
+    <a href="/attendance_admin"><i class="fas fa-clipboard-list"></i> View Attendance</a>
+    <a href="#"><i class="fas fa-cogs"></i> Settings</a>
+    <a href="/profile"><i class="fas fa-user-circle"></i> Profile</a>
+    <a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </nav>
+
+  <!-- ***** Content ***** -->
+  <div class="content">
+    <br>
+    <h2 class="mb-2">Dashboard & Analytics</h2>
+    <p class="text-muted mb-4">Live attendance insights for the last {{ analytics.days }} days ({{ analytics.period_start }} to {{ analytics.period_end }}).</p>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="mb-3" aria-live="polite">
+          {% for message in messages %}
+            <div class="alert alert-info" role="status">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="row">
+      <div class="col-lg-3 col-md-6">
+        <div class="card shadow-sm mb-4 metric-card">
+          <div class="card-body">
+            <h5 class="card-title">Total Registered</h5>
+            <div class="metric-value">{{ analytics.users.total }}</div>
+            <div class="metric-sub">Students + Staff + HOD</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6">
+        <div class="card shadow-sm mb-4 metric-card">
+          <div class="card-body">
+            <h5 class="card-title">Today Marked</h5>
+            <div class="metric-value">{{ analytics.today.total }}</div>
+            <div class="metric-sub">Across all roles</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6">
+        <div class="card shadow-sm mb-4 metric-card">
+          <div class="card-body">
+            <h5 class="card-title">Today Late</h5>
+            <div class="metric-value">{{ analytics.today.late_total }}</div>
+            <div class="metric-sub">After configured cutoff</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6">
+        <div class="card shadow-sm mb-4 metric-card">
+          <div class="card-body">
+            <h5 class="card-title">Weekly Average</h5>
+            {% set week_total = analytics.trend.totals | sum %}
+            {% set week_avg = (week_total / analytics.days) | round(1) if analytics.days else 0 %}
+            <div class="metric-value">{{ week_avg }}</div>
+            <div class="metric-sub">Marks per day</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-lg-8">
+        <div class="card shadow-sm mb-4 chart-card">
+          <div class="card-body">
+            <h5 class="card-title mb-3">Attendance Trend (Last {{ analytics.days }} Days)</h5>
+            <div class="chart-wrap">
+              <canvas id="attendanceTrendChart" aria-label="Attendance trend chart" role="img"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card shadow-sm mb-4 chart-card">
+          <div class="card-body">
+            <h5 class="card-title mb-3">Status Distribution</h5>
+            <div class="chart-wrap">
+              <canvas id="statusChart" aria-label="Attendance status distribution chart" role="img"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-lg-12">
+        <div class="card shadow-sm mb-4">
+          <div class="card-body report-panel">
+            <div class="row align-items-end">
+              <div class="col-md-8">
+                <h5 class="card-title mb-2">Reports & Exports</h5>
+                <p class="mb-0 text-muted">Queue a daily, weekly, or monthly Excel report and auto-send it to registered HOD/Staff/Admin emails.</p>
+              </div>
+              <div class="col-md-4 text-md-right mt-3 mt-md-0">
+                <a href="/attendance_admin" class="btn btn-outline-purple">View Detailed Attendance</a>
+              </div>
+            </div>
+            <form method="POST" action="{{ url_for('web.report_export') }}" class="row mt-3 g-3">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <div class="col-md-4">
+                <label class="form-label" for="report_type">Report Type</label>
+                <select class="form-control" name="report_type" id="report_type" required>
+                  <option value="daily">Daily</option>
+                  <option value="weekly">Weekly</option>
+                  <option value="monthly">Monthly</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label" for="start_date">Start Date (Optional)</label>
+                <input class="form-control" type="date" name="start_date" id="start_date">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label" for="end_date">End Date (Optional)</label>
+                <input class="form-control" type="date" name="end_date" id="end_date">
+              </div>
+              <div class="col-md-2 d-flex align-items-end">
+                <button class="btn btn-purple w-100" type="submit">Queue Export</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6">
+        <div class="card shadow-sm mb-4">
+          <div class="card-body text-center">
+            <i class="fas fa-user-plus fa-3x text-purple mb-3"></i>
+            <h5 class="card-title">Add Student</h5>
+            <p class="card-text">Register a new student in the attendance system.</p>
+            <a href="/admin_add_user" class="btn btn-purple">Go</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card shadow-sm mb-4">
+          <div class="card-body text-center">
+            <i class="fas fa-users fa-3x text-purple mb-3"></i>
+            <h5 class="card-title">Add Staff</h5>
+            <p class="card-text">Register staff members in the attendance system.</p>
+            <a href="/admin_add_staff" class="btn btn-purple">Go</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card shadow-sm mb-4">
+          <div class="card-body text-center">
+            <i class="fas fa-user-tie fa-3x text-purple mb-3"></i>
+            <h5 class="card-title">Add HOD</h5>
+            <p class="card-text">Register a new Head of Department.</p>
+            <a href="/admin_add_hod" class="btn btn-purple">Go</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ***** Footer ***** -->
+  <footer>
+    <div class="container">
+      <div class="col-lg-12">
+        <p>
+          Copyright © 2025 <a href="#">Zynor</a>. All rights reserved.
+          <br>Design: <a href="#" target="_blank">Viper</a>
+          Distribution: <a href="#">Zynor</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="{{ url_for('static', filename='vendor/jquery/jquery.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='vendor/bootstrap/js/bootstrap.min.js') }}"></script>
+  <script src="../static/assets/js/isotope.min.js"></script>
+  <script src="../static/assets/js/owl-carousel.js"></script>
+  <script src="../static/assets/js/tabs.js"></script>
+  <script src="../static/assets/js/popup.js"></script>
+  <script src="../static/assets/js/custom.js"></script>
+  <script>
+    const trendLabels = {{ analytics.trend.labels | tojson }};
+    const trendTotals = {{ analytics.trend.totals | tojson }};
+    const statusData = {{ analytics.status_distribution | tojson }};
+
+    const trendCtx = document.getElementById('attendanceTrendChart').getContext('2d');
+    new Chart(trendCtx, {
+      type: 'line',
+      data: {
+        labels: trendLabels,
+        datasets: [{
+          label: 'Attendance Marks',
+          data: trendTotals,
+          borderColor: '#893bf6',
+          backgroundColor: 'rgba(137, 59, 246, 0.14)',
+          fill: true,
+          tension: 0.35,
+          borderWidth: 3,
+          pointRadius: 4,
+        }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        aspectRatio: 2,
+        plugins: { legend: { display: true } },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { precision: 0 },
+          },
+        },
+      },
+    });
+
+    const statusCtx = document.getElementById('statusChart').getContext('2d');
+    new Chart(statusCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Present', 'Late', 'Absent', 'Other'],
+        datasets: [{
+          data: [statusData.present || 0, statusData.late || 0, statusData.absent || 0, statusData.other || 0],
+          backgroundColor: ['#22c55e', '#f59e0b', '#ef4444', '#94a3b8'],
+          borderWidth: 1,
+        }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        aspectRatio: 1,
+        plugins: {
+          legend: {
+            position: 'bottom',
+          },
+        },
+      },
+    });
+  </script>
+</body>
+
+</html>

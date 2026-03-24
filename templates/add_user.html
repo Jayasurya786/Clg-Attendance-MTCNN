@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+  <title>Admin Dashboard - Smart Attendance</title>
+
+  <!-- Bootstrap -->
+  <link href="{{ url_for('static', filename='vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Icons -->  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/pro-ui.css', v='20260323') }}">
+</head>
+
+<body>
+
+  <!-- Header -->
+  <header class="header-area">
+    <nav class="main-nav container-fluid">
+      <a href="/" style="color:white; font-size: xx-large; font-weight: 700; font-family: 'Broadway', sans-serif;">
+        SMART ATTENDANCE
+      </a>
+      <ul class="nav">
+        <li><a href="/">Home</a></li>
+        <li><a href="/admin_login" class="active">Admin</a></li>
+        <li><a href="/login">Student</a></li>
+        <li><a href="/staff_login">Staff</a></li>
+        <li><a href="/hod_login">HOD</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h4>Admin Panel</h4>
+    <a href="/admin_dashboard"><i class="fas fa-home"></i> Dashboard</a>
+    <a href="/admin_add_user"><i class="fas fa-user-plus"></i> Add Student</a>
+    <a href="/admin_add_staff"><i class="fas fa-users"></i> Add Staff</a>
+    <a href="/admin_add_hod"><i class="fas fa-user-tie"></i> Add HOD</a>
+    <a href="/attendance_admin"><i class="fas fa-clipboard-list"></i> View Attendance</a>
+    <a href="#"><i class="fas fa-cogs"></i> Settings</a>
+    <a href="#"><i class="fas fa-user-circle"></i> Profile</a>
+    <a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </div>
+
+  <!-- Content -->
+  <div class="content container-fluid">
+    <div class="card shadow form-shell">
+    <h2 class="mb-4">Add Student</h2>
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="mb-3" aria-live="polite">
+          {% for message in messages %}
+            <div class="alert alert-warning" role="status">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    <form method="POST">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label>Name</label>
+          <input type="text" name="name" class="form-control" required>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label>Mobile</label>
+          <input type="text" name="mobile" class="form-control" required>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label>Email</label>
+          <input type="email" name="email" class="form-control" required>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label>DOB</label>
+          <input type="date" name="dob" class="form-control" required>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label>Username</label>
+          <input type="text" name="username" class="form-control" required>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label>Password</label>
+          <input type="password" name="password" class="form-control" required>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-success"
+        style="background: linear-gradient(135deg, #893bf6, #d706f3)">Add User & Enroll Face</button>
+    </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>
+      Copyright © 2025 <a href="#">Zynor</a>. All rights reserved.
+      <br>Design: <a href="#" target="_blank">Viper</a>
+      Distribution: <a href="#">Zynor</a>
+    </p>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="{{ url_for('static', filename='vendor/jquery/jquery.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='vendor/bootstrap/js/bootstrap.min.js') }}"></script>
+</body>
+
+</html>

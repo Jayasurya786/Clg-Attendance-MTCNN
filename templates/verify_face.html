@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+  <title>Verify Face - Smart Attendance</title>
+
+  <!-- Bootstrap -->
+  <link href="{{ url_for('static', filename='vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Icons --><script>
+    const verifyToken = "{{ session.get('verify_token') }}";
+    const verifyResultUrl = "{{ url_for('web.verify_result') }}";
+    const verifyStatusUrl = "{{ url_for('web.verify_status') }}";
+    const cameraDiagUrl = "{{ url_for('web.camera_diagnostics') }}?token=" + encodeURIComponent(verifyToken);
+
+    function updateDiagText(text) {
+      const node = document.getElementById('cameraDiagLog');
+      if (node) {
+        node.textContent = text;
+      }
+    }
+
+    // Fallback redirect in case network polling fails.
+    setTimeout(() => {
+      window.location.href = verifyResultUrl;
+    }, 30000);
+
+    // Redirect as soon as backend has a final verification decision.
+    setInterval(async () => {
+      try {
+        const response = await fetch(verifyStatusUrl, { cache: 'no-store' });
+        if (!response.ok) {
+          return;
+        }
+        const status = await response.json();
+        if (status && status.done) {
+          window.location.href = verifyResultUrl;
+        }
+      } catch (err) {
+        // Ignore transient polling failures and keep fallback timeout active.
+      }
+    }, 1200);
+
+    setInterval(async () => {
+      try {
+        const response = await fetch(cameraDiagUrl, { cache: 'no-store' });
+        if (!response.ok) {
+          return;
+        }
+        const payload = await response.json();
+        if (!payload || !payload.found) {
+          updateDiagText('Waiting for camera diagnostics...');
+          return;
+        }
+
+        const lines = [];
+        lines.push(`status: ${payload.opened ? 'opened' : 'not-opened'} (${payload.reason || 'n/a'})`);
+        if (payload.opened) {
+          lines.push(`selected: index=${payload.selected_index}, backend=${payload.selected_backend}, attempt=${payload.selected_attempt}`);
+        }
+        const attempts = Array.isArray(payload.attempts) ? payload.attempts : [];
+        attempts.slice(-8).forEach((entry) => {
+          lines.push(
+            `[i=${entry.index} b=${entry.backend} a=${entry.attempt}] opened=${entry.opened} valid_frame=${entry.valid_frame}` +
+            (entry.error ? ` error=${entry.error}` : '')
+          );
+        });
+        updateDiagText(lines.join('\n'));
+      } catch (err) {
+        updateDiagText('Camera diagnostics unavailable.');
+      }
+    }, 1000);
+
+    // Show green box if verified
+    window.onload = function () {
+      {% if verified %}
+        document.querySelector('.green-box').style.display = 'block';
+      {% endif %}
+    };
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/pro-ui.css', v='20260323') }}">
+</head>
+
+<body>
+  <!-- Header -->
+  <header class="header-area header-sticky" role="banner">
+    <nav class="main-nav container-fluid" aria-label="Primary Navigation">
+      <a href="/" style="color:white; font-size: xx-large; font-weight: 700; font-family: 'Broadway', sans-serif;">
+        SMART ATTENDANCE
+      </a>
+      <ul class="nav">
+        <li><a href="{{ nav_user.dashboard_url }}" aria-label="Go to dashboard">Dashboard</a></li>
+        <li>
+          <a href="{{ nav_user.profile_url }}" style="display:flex;align-items:center;gap:8px;" aria-label="Profile details">
+            <img src="{{ nav_user.profile_image }}" alt="Profile" style="width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,0.85);">
+            <span>{{ nav_user.username }}</span>
+          </a>
+        </li>
+        <li><a href="/logout" aria-label="Logout">Logout</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Sidebar -->
+  <nav class="sidebar" aria-label="User Sidebar Navigation">
+    <br>
+    <h4>User Panel</h4>
+    <a href="{{ nav_user.dashboard_url }}" aria-label="User dashboard"><i class="fas fa-home"></i> Dashboard</a>
+    <a href="/verify_face" class="{{ 'active' if active_page == 'verify_face' else '' }}" aria-current="{{ 'page' if active_page == 'verify_face' else 'false' }}" aria-label="Face verification page"><i class="fas fa-camera"></i> Mark Attendance</a>
+    <a href="/my_attendance" class="{{ 'active' if active_page == 'my_attendance' else '' }}" aria-current="{{ 'page' if active_page == 'my_attendance' else 'false' }}" aria-label="My attendance page"><i class="fas fa-clipboard-check"></i> My Attendance</a>
+    <a href="/profile" class="{{ 'active' if active_page == 'profile' else '' }}"><i class="fas fa-user-circle"></i> Profile</a>
+    <a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </nav>
+
+  <!-- Content -->
+  <div class="content">
+    <h2>Face Verification</h2>
+    <div class="camera-container">
+      <img src="{{ url_for('web.video_feed', token=session.get('verify_token')) }}" class="camera-frame" alt="Live camera feed for face verification">
+      <div class="green-box"></div>
+    </div>
+
+    <div class="diag-panel" aria-live="polite">
+      <div class="diag-title">Camera Diagnostics</div>
+      <pre id="cameraDiagLog" class="diag-log">Waiting for camera diagnostics...</pre>
+    </div>
+
+    <div class="info">
+      {% if verified %}
+        ✅ Face Verified Successfully!
+      {% else %}
+        Please look into the camera for verification.
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>
+      Copyright © 2025 <a href="#">Zynor</a>. All rights reserved.
+      <br>Design: <a href="#" target="_blank">Viper</a>
+      Distribution: <a href="#">Zynor</a>
+    </p>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="{{ url_for('static', filename='vendor/jquery/jquery.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='vendor/bootstrap/js/bootstrap.min.js') }}"></script>
+</body>
+
+</html>
